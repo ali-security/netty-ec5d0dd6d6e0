@@ -16,7 +16,9 @@
 package io.netty.handler.codec.compression;
 
 import com.github.luben.zstd.Zstd;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
+import org.junit.jupiter.api.Test;
 
 
 public class ZstdDecoderTest extends AbstractDecoderTest {
@@ -32,5 +34,12 @@ public class ZstdDecoderTest extends AbstractDecoderTest {
     @Override
     protected byte[] compress(byte[] data) throws Exception {
         return Zstd.compress(data);
+    }
+
+    @Test
+    public void testDecompressionOfReadOnlyHeapBuffer() throws Exception {
+        // A read-only heap buffer exposes no backing array.
+        testDecompression(WRAPPED_BYTES_LARGE.duplicate(),
+                Unpooled.wrappedBuffer(compressedBytesLarge).asReadOnly());
     }
 }
